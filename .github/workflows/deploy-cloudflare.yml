@@ -267,6 +267,15 @@ jobs:
             exit 1
           fi
 
+      - name: 🔒 关闭 workers.dev / Disable workers.dev
+        if: always()
+        run: |
+          curl -s -o /dev/null -w "disable workers.dev: %{http_code}\n" -X POST \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            -H "Content-Type: application/json" \
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/scripts/${NAME}/subdomain" \
+            -d '{"enabled":false,"previews_enabled":false}'
+
       - name: 🗑️ Delete workflow runs
         uses: GitRML/delete-workflow-runs@main
         continue-on-error: true
